@@ -114,7 +114,7 @@ def build_email_html(record, history):
     )
 
     items_html = []
-    for name, current_price in record['prices'].items():
+    for index, (name, current_price) in enumerate(record['prices'].items(), start=1):
         previous_price = previous_prices.get(name)
         change = calculate_change(current_price, previous_price)
 
@@ -141,32 +141,38 @@ def build_email_html(record, history):
 
         items_html.append(f"""
             <tr>
-                <td class="content-padding" style="padding: 0 24px 14px; background-color: #ffffff;">
-                    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);">
+                <td class="content-padding" style="padding: 0 24px 16px; background-color: #ffffff;">
+                    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0 auto; border: 1px solid #d8ded9; border-top: 4px solid #b07a1a; background-color: #ffffff;">
                         <tr>
-                            <td class="card-cell" width="55%" style="padding: 18px 10px 8px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 16px; font-weight: 700; line-height: 1.35;">
-                                {name}
+                            <td class="card-cell" width="65%" style="padding: 16px 12px 10px 20px; font-family: 'Trebuchet MS', Tahoma, Verdana, sans-serif; line-height: 1.35;">
+                                <span style="color: #9a6a12; font-size: 10px; font-weight: 700; letter-spacing: 1.4px;">COMMODITY&nbsp;/&nbsp;{index:02d}</span>
                                 <br>
-                                <span style="color: #94a3b8; font-size: 11px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase;">Latest close</span>
+                                <span class="commodity-name" style="color: #173c32; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; font-weight: 700;">{name}</span>
                             </td>
-                            <td class="card-cell" width="45%" align="right" style="padding: 16px 20px 8px 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #0f172a; line-height: 1.2;">
-                                <span class="price-value" style="font-size: 28px; font-weight: 750; letter-spacing: -0.8px;">{format_price(current_price)}</span>
-                                <br>
-                                <span style="color: #94a3b8; font-size: 11px; font-weight: 600; letter-spacing: 0.7px;">USD</span>
+                            <td class="card-cell" width="35%" align="right" style="padding: 16px 20px 10px 12px; font-family: 'Trebuchet MS', Tahoma, Verdana, sans-serif; color: #64748b; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; line-height: 1.5;">
+                                LATEST CLOSE
                             </td>
                         </tr>
                         <tr>
-                            <td class="card-cell" style="padding: 8px 10px 18px 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #64748b; font-size: 12px; line-height: 1.55;">
-                                Previous close
-                                <br>
-                                <span style="color: #334155; font-size: 14px; font-weight: 600;">{format_price(previous_price)}</span>
-                                <br>
-                                <span style="color: #94a3b8; font-size: 11px;">{comparison_date}</span>
+                            <td class="card-cell" colspan="2" style="padding: 2px 20px 18px; font-family: Georgia, 'Times New Roman', serif; color: #111312; line-height: 1.1;">
+                                <span class="price-value" style="font-size: 35px; font-weight: 700; letter-spacing: -1px;">{format_price(current_price)}</span>
+                                <span style="padding-left: 8px; color: #9a6a12; font-family: 'Trebuchet MS', Tahoma, Verdana, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.2px;">USD</span>
                             </td>
-                            <td class="card-cell" align="right" style="padding: 8px 20px 18px 10px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; line-height: 1.5;">
-                                <span style="display: inline-block; padding: 5px 10px; border-radius: 999px; background-color: {change_background}; color: {change_color}; font-size: 13px; font-weight: 700; white-space: nowrap;">{change_icon}&nbsp;{change_text}</span>
+                        </tr>
+                        <tr>
+                            <td class="card-cell" width="50%" bgcolor="#f4f5f1" style="padding: 14px 12px 14px 20px; border-top: 1px solid #d8ded9; background-color: #f4f5f1; font-family: 'Trebuchet MS', Tahoma, Verdana, sans-serif; line-height: 1.45;">
+                                <span style="color: #64748b; font-size: 10px; font-weight: 700; letter-spacing: 0.9px;">PREVIOUS CLOSE</span>
                                 <br>
-                                <span style="color: #94a3b8; font-size: 11px;">Day over day</span>
+                                <span class="comparison-value" style="color: #334155; font-size: 17px; font-weight: 700;">{format_price(previous_price)}</span>
+                                <br>
+                                <span style="color: #7b827d; font-size: 11px;">{comparison_date}</span>
+                            </td>
+                            <td class="card-cell" width="50%" align="right" bgcolor="{change_background}" style="padding: 14px 20px 14px 12px; border-top: 1px solid #d8ded9; background-color: {change_background}; font-family: 'Trebuchet MS', Tahoma, Verdana, sans-serif; line-height: 1.45;">
+                                <span style="color: {change_color}; font-size: 10px; font-weight: 700; letter-spacing: 0.9px;">DAY OVER DAY</span>
+                                <br>
+                                <span class="comparison-value" style="color: {change_color}; font-size: 19px; font-weight: 700; white-space: nowrap;">{change_icon}&nbsp;{change_text}</span>
+                                <br>
+                                <span style="color: {change_color}; font-size: 10px;">vs. previous close</span>
                             </td>
                         </tr>
                     </table>
@@ -189,26 +195,31 @@ def build_email_html(record, history):
                 .content-padding {{ padding-left: 16px !important; padding-right: 16px !important; }}
                 .card-cell {{ padding-left: 16px !important; padding-right: 16px !important; }}
                 .headline {{ font-size: 27px !important; }}
-                .price-value {{ font-size: 24px !important; }}
+                .commodity-name {{ font-size: 19px !important; }}
+                .price-value {{ font-size: 30px !important; }}
+                .comparison-value {{ font-size: 16px !important; }}
             }}
         </style>
     </head>
-    <body style="margin: 0; padding: 0; background-color: #eef2f7; -webkit-text-size-adjust: 100%;">
+    <body style="margin: 0; padding: 0; background-color: #edf0eb; -webkit-text-size-adjust: 100%;">
         <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent;">
             Your daily commodity prices and day-over-day market movements.
         </div>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; background-color: #eef2f7;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; background-color: #edf0eb;">
             <tr>
                 <td class="outer-padding" align="center" style="padding: 32px 12px;">
-                    <table class="email-container" role="presentation" align="center" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px; margin: 0 auto; border-collapse: separate; border-spacing: 0; border-radius: 20px; overflow: hidden; background-color: #ffffff; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.10);">
+                    <table class="email-container" role="presentation" align="center" width="600" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px; margin: 0 auto; border-collapse: separate; border-spacing: 0; border: 1px solid #d8ded9; background-color: #ffffff;">
                         <tr>
-                            <td class="header-padding" style="padding: 30px 32px; background-color: #0f172a; background-image: linear-gradient(135deg, #0f172a 0%, #172554 55%, #1e3a8a 100%);">
+                            <td class="header-padding" bgcolor="#111312" style="padding: 30px 32px; background-color: #111312; background-image: linear-gradient(135deg, #111312 0%, #173c32 58%, #205c49 100%);">
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
-                                        <td style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;">
-                                            <span style="display: inline-block; padding: 6px 10px; border: 1px solid #475569; border-radius: 8px; color: #6ee7b7; font-size: 11px; font-weight: 700; letter-spacing: 1.8px;">MARKET FLASH</span>
-                                            <h1 class="headline" style="margin: 18px 0 8px; color: #ffffff; font-size: 31px; font-weight: 750; letter-spacing: -0.8px; line-height: 1.2;">Daily market briefing</h1>
-                                            <p style="margin: 0; color: #cbd5e1; font-size: 14px; line-height: 1.6;">Commodity performance, distilled into one quick read.</p>
+                                        <td style="font-family: 'Trebuchet MS', Tahoma, Verdana, sans-serif;">
+                                            <p style="margin: 0; line-height: 1.4;">
+                                                <span style="font-size: 20px; vertical-align: middle;">🏷️</span>
+                                                <span style="display: inline-block; margin-left: 8px; padding: 5px 9px; border: 1px solid #8a6d2f; color: #f2c14e; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; vertical-align: middle;">MARKET FLASH</span>
+                                            </p>
+                                            <h1 class="headline" style="margin: 18px 0 8px; color: #ffffff; font-family: Georgia, 'Times New Roman', serif; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2;">Daily market briefing</h1>
+                                            <p style="margin: 0; color: #d7ded9; font-size: 14px; line-height: 1.6;">Commodity performance, distilled into one quick read.</p>
                                         </td>
                                     </tr>
                                 </table>
@@ -216,7 +227,7 @@ def build_email_html(record, history):
                         </tr>
                         <tr>
                             <td class="content-padding" style="padding: 26px 24px 22px; background-color: #ffffff;">
-                                <p style="margin: 0 0 6px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #2563eb; font-size: 11px; font-weight: 700; letter-spacing: 1.2px;">COMMODITY SNAPSHOT</p>
+                                <p style="margin: 0 0 6px; font-family: 'Trebuchet MS', Tahoma, Verdana, sans-serif; color: #9a6a12; font-size: 11px; font-weight: 700; letter-spacing: 1.2px;">COMMODITY SNAPSHOT</p>
                                 <h2 style="margin: 0 0 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #0f172a; font-size: 21px; line-height: 1.35;">Your markets, at a glance.</h2>
                                 <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #64748b; font-size: 13px; line-height: 1.6;">Updated {record['date']} &middot; Asia/Shanghai</p>
                             </td>
@@ -224,7 +235,7 @@ def build_email_html(record, history):
                         {''.join(items_html)}
                         <tr>
                             <td class="content-padding" style="padding: 8px 24px 26px; background-color: #ffffff;">
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #f8fafc; border-radius: 12px;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #f4f5f1; border-left: 3px solid #b07a1a;">
                                     <tr>
                                         <td style="padding: 14px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; color: #64748b; font-size: 12px; line-height: 1.6;">
                                             Day-over-day change is measured against the latest available close before today. Comparison date: <strong style="color: #334155;">{comparison_date}</strong>.
@@ -259,11 +270,12 @@ def send_email(record, history):
 
     resend.api_key = api_key
     html_content = build_email_html(record, history)
+    send_date = datetime.now(pytz.timezone('Asia/Shanghai')).strftime('%Y-%m-%d')
 
     params = {
         "from": from_addr,
         "to": [to_email],
-        "subject": f"📈 Quotation Update - {record['date'].split(' ')[0]}",
+        "subject": f"📈 Quotation Update - {send_date}",
         "html": html_content
     }
 
