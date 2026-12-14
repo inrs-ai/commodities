@@ -1,31 +1,10 @@
-# Requires buildkite-agent 3.106.0 or later for Buildkite secrets.
-# Configure the schedule separately in Buildkite: 11 21 * * * (UTC).
-
 agents:
   queue: linux-small
 
 steps:
   - label: ":snake: Daily Commodity Fetch"
     if: build.source == "schedule" || build.source == "ui"
-    command: >-
-      set -eu;
-      python --version;
-      git --version;
-      python -m pip install --no-cache-dir yfinance resend pytz pandas;
-      python main.py;
-      git config --local user.name "buildkite[bot]";
-      git config --local user.email "buildkite[bot]@users.noreply.github.com";
-      git add -- data.json;
-      if git diff --cached --quiet -- data.json; then
-        echo "No changes to commit";
-      else
-        git commit -m "Update daily prices";
-        git config --local credential.helper "";
-        git config --local --add credential.helper '!f() { printf "username=x-access-token\npassword=%s\n" "$$GITHUB_TOKEN"; }; f';
-        git config --local url."https://github.com/".insteadOf "git@github.com:";
-        git config --local --add url."https://github.com/".insteadOf "ssh://git@github.com/";
-        git push origin "HEAD:$$BUILDKITE_BRANCH";
-      fi
+    command: sh .buildkite/daily.sh
     plugins:
       - docker#v5.15.0:
           image: python:3.15
